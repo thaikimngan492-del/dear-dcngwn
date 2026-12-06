@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff7fa">
+<title>Góc nhỏ của chúng mình 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#fff8fa;--ink:#29242a;--pink:#ffd1dc;--blue:#c5e8f7;--mint:#d4f0e9;--yellow:#fff0bd;--card:#fffdfd}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Quicksand',sans-serif;color:var(--ink);background-color:var(--bg);background-image:radial-gradient(#f4cbd7 1.3px,transparent 1.3px);background-size:24px 24px}
+button,input,textarea{font:inherit}
+.wrap{width:min(900px,92%);margin:auto;padding:30px 0 24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.clocks{display:flex;gap:9px;flex-wrap:wrap}
+.clock{background:#ffffffc9;border:1px solid #f3dce3;border-radius:18px;padding:8px 12px;font-size:12px;font-weight:700;box-shadow:0 3px 0 #f2dce4}
+.gear{border:0;border-radius:50%;width:42px;height:42px;background:#fff;box-shadow:0 4px 0 #f1d9e1;cursor:pointer;font-size:19px}
+.hero{text-align:center;padding:38px 8px 20px}
+.eyebrow{font-size:13px;font-weight:700;color:#a66f83;letter-spacing:.3px}
+h1{font-size:clamp(27px,6vw,44px);line-height:1.2;margin:12px 0;color:#6c4858}
+.subtitle{max-width:610px;margin:0 auto;color:#78636c;line-height:1.8;font-size:14px}
+.note{margin:22px auto 28px;max-width:560px;background:#fffdf0;border:1px dashed #e9cfa1;border-radius:18px;padding:15px 18px;text-align:center;white-space:pre-line;font-weight:600;line-height:1.7;box-shadow:0 5px 0 #f1e6cf}
+.section-title{text-align:center;font-size:17px;font-weight:800;margin:25px 0 16px;color:#785566}
+.letters{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:14px}
+.tile{min-height:112px;border:0;border-radius:20px;padding:15px 8px;cursor:pointer;box-shadow:0 6px 0 #e7cbd5,0 9px 18px #b77e8b20;transition:.15s;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5c4650}
+.tile:nth-child(4n+1){background:var(--pink)}.tile:nth-child(4n+2){background:var(--blue)}.tile:nth-child(4n+3){background:var(--mint)}.tile:nth-child(4n){background:var(--yellow)}
+.tile:active{transform:translateY(4px);box-shadow:0 2px 0 #e7cbd5}
+.tile .emoji{font-size:26px;margin-bottom:6px}.tile .date{font-weight:800;font-size:14px}.tile small{font-size:10px;margin-top:5px;opacity:.75;font-weight:700}
+.tile:disabled{cursor:default;opacity:.62;filter:saturate(.7)}
+footer{text-align:center;padding:28px 8px 8px;font-size:12px;color:#987887;font-weight:700}
+.tiny{text-align:center;margin-top:7px;font-size:13px}
+.overlay{position:fixed;inset:0;background:#39263180;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.overlay.show{display:flex}
+.modal{background:#fffafb;width:min(650px,100%);max-height:90vh;overflow:auto;border-radius:24px;padding:24px;box-shadow:0 15px 50px #321b2933}
+.modal h2{margin:0 0 14px;color:#81566a;font-size:22px}
+.letter-text{white-space:pre-wrap;line-height:1.9;font-size:15px}
+.close{float:right;border:0;background:#f9e6ed;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:18px}
+.field{display:block;margin:12px 0}
+.field span{display:block;font-size:12px;font-weight:800;margin-bottom:6px;color:#795c69}
+.field input,.field textarea{width:100%;border:1px solid #ead5dd;border-radius:12px;padding:11px;background:white;color:var(--ink)}
+.field textarea{min-height:86px;resize:vertical}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:13px;padding:11px 15px;font-weight:800;cursor:pointer;background:#f7dce5;color:#654655}
+.btn.primary{background:#d7eee7}.btn.danger{background:#f8d6d6}.btn:disabled{opacity:.5;cursor:wait}
+.status{font-size:12px;line-height:1.6;color:#866b78;margin-top:10px}
+.admin-only{display:none}
+.admin-only.visible{display:block}
+.letter-edit{border:1px solid #f0dce4;border-radius:16px;padding:13px;margin:12px 0;background:#fff}
+.loginbox{max-width:420px;margin:auto}
+hr{border:0;border-top:1px solid #f0dce4;margin:18px 0}
+@media(max-width:520px){.wrap{padding-top:18px}.hero{padding-top:28px}.letters{grid-template-columns:repeat(3,1fr);gap:10px}.tile{min-height:100px}.modal{padding:19px}.clock{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="clocks">
+      <div class="clock">🇻🇳 Việt Nam <span id="vnClock">--:--</span></div>
+      <div class="clock">🇰🇷 Hàn Quốc <span id="krClock">--:--</span></div>
+    </div>
+    <button class="gear" id="adminBtn" aria-label="Quản trị">⚙️</button>
+  </div>
+  <header class="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="homeTitle">Góc nhỏ của chúng mình 💌</h1>
+    <p class="subtitle" id="subtitle"></p>
+  </header>
+  <div class="note" id="note"></div>
+  <div class="section-title">Mỗi ngày một lá thư nhỏ 💌</div>
+  <main class="letters" id="letters"></main>
+  <footer id="footer"></footer>
+  <div class="tiny" id="tiny"></div>
+</div>
+
+<div class="overlay" id="letterOverlay">
+  <section class="modal">
+    <button class="close" data-close="letterOverlay">×</button>
+    <h2 id="letterTitle">💌</h2>
+    <div class="letter-text" id="letterBody"></div>
+    <div class="actions"><button class="btn" data-close="letterOverlay">Đóng thư ♡</button></div>
+  </section>
+</div>
+
+<div class="overlay" id="adminOverlay">
+  <section class="modal">
+    <button class="close" data-close="adminOverlay">×</button>
+    <div id="loginPanel" class="loginbox">
+      <h2>Góc quản trị 🔐</h2>
+      <p class="status">Chỉ chủ website mới có thể đăng nhập và chỉnh sửa. Người xem chỉ đọc được thư.</p>
+      <label class="field"><span>Email Supabase</span><input id="loginEmail" type="email" autocomplete="username" placeholder="Email đăng nhập"></label>
+      <label class="field"><span>Mật khẩu</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Mật khẩu Supabase"></label>
+      <div class="actions"><button class="btn primary" id="loginBtn">Đăng nhập</button></div>
+      <div class="status" id="loginStatus"></div>
+    </div>
+    <div id="editorPanel" class="admin-only">
+      <h2>Chỉnh sửa website ✨</h2>
+      <p class="status">Các thay đổi chỉ được lưu khi bấm “Lưu lên website”. Không có nút khôi phục mặc định để tránh mất nội dung đã sửa.</p>
+      <label class="field"><span>Tiêu đề</span><input id="editTitle"></label>
+      <label class="field"><span>Dòng chữ nhỏ phía trên</span><input id="editEyebrow"></label>
+      <label class="field"><span>Lời giới thiệu</span><textarea id="editSubtitle"></textarea></label>
+      <label class="field"><span>Khung lời nhắn</span><textarea id="editNote"></textarea></label>
+      <label class="field"><span>Chân trang</span><input id="editFooter"></label>
+      <label class="field"><span>Chữ nhỏ cuối trang</span><input id="editTiny"></label>
+      <h2 style="font-size:17px;margin-top:22px">Màu sắc 🎨</h2>
+      <div class="letters" style="grid-template-columns:repeat(2,1fr)">
+        <label class="field"><span>Nền</span><input id="colorBg" type="color"></label>
+        <label class="field"><span>Hồng</span><input id="colorPink" type="color"></label>
+        <label class="field"><span>Xanh dương</span><input id="colorBlue" type="color"></label>
+        <label class="field"><span>Xanh mint</span><input id="colorMint" type="color"></label>
+        <label class="field"><span>Vàng</span><input id="colorYellow" type="color"></label>
+      </div>
+      <hr>
+      <h2 style="font-size:17px">Nội dung các lá thư 💌</h2>
+      <div id="messageEditors"></div>
+      <div class="actions">
+        <button class="btn" id="addLetterBtn">＋ Thêm lá thư</button>
+        <button class="btn primary" id="saveBtn">Lưu lên website</button>
+        <button class="btn" id="logoutBtn">Đăng xuất</button>
+      </div>
+      <div class="status" id="saveStatus"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://zztxqlnjqxnejsodkbow.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mWJtWLZBtFcjlrVdT9f8ZA_N_aePWKv';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const defaultData = {
+  title:"Mỗi ngày gửi cho anh một mín 💌",
+  eyebrow:"오빠의 매일매일이 나로 인해 행복했으면 좋겠어 ♡",
+  subtitle:"Do là không thể thơm má hay ôm anh được nên em xin phép “hối lộ” cho anh mỗi ngày một lá thư 📬",
+  date:"2026-12-06",
+  note:"“Đọc khi anh mở đầu ngày mới nha”\n♡이 서툰 저를 너그럽게 봐주셨으면 좋겠어요♡",
+  footer:"🎵 made for only you, with love",
+  tiny:"🇻🇳🇰🇷",
+  theme:{bg:"#fff8fa",ink:"#29242a",pink:"#ffd1dc",blue:"#c5e8f7",mint:"#d4f0e9",yellow:"#fff0bd"},
+  messages:[
+    {emoji:"💌",title:"06/12/26",text:"Òm… tại vì hôm nay là ngày đầu tiên mở đầu cho chuỗi ngày “hối lộ” của em nên em xin phép được trình bày hơi dài dòng mụt tí.\nEm đã tìm được cách để tụi mình vừa có thể im lặng cho nhau thời gian giải quyết vấn đề và em vừa có thể nhắn cho anh mỗi ngày mà không lo gì hớt trơn luôn.\nTrời cũng lạnh dần rùi nên em muốn anh hợp tác giữ ấm cơ thể và ăn uống nhiều hơn bình thường một tí.\nEm cũng xin lỗi vì hôm nay gọi điện thoại làm anh bị mất giấc giữa chừng nên là hôm nay có thể anh sẽ mệt hơn mọi ngày nên em cũng gắc muốn xin lỗi anh.\nEm muốn làm như này để mong anh mỗi ngày đọc được đều được vui vẻ hơn một xíu xiu để có động lực giải quyết mọi vấn đề trong cuộc sống luôn.\nEm cũng biết anh rất là giỏi nên em mong bạn trai giỏi giang của em sẽ giải quyết xong sớm để có thể thoải mái hơn.\nEm cũng mong bạn trai giỏi giang của em không quá sức.\nEm thương anh gắc nhèo 자기야 ❤\nCảm ơn vì đã nhẹ nhàng dịu dàng dỗ dành em.\nEm vẫn luôn đợi anh hoi nên đừng có lo nha trời.\nChúc anh mỗi ngày đều tốt lành nha ông xã bái bai"},
+    {emoji:"💌",title:"07/12/26",text:""},
+    {emoji:"💌",title:"08/12/26",text:""},
+    {emoji:"💌",title:"09/12/26",text:""},
+    {emoji:"💌",title:"10/12/26",text:""},
+    {emoji:"💌",title:"11/12/26",text:""}
+  ]
+};
+let siteData = structuredClone(defaultData);
+let isAdmin = false;
+let isSaving = false;
+const $ = id => document.getElementById(id);
+const vietnamDate = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const dateToLabel = iso => {const [y,m,d]=iso.split('-');return `${d}/${m}/${y.slice(2)}`};
+const labelToISO = label => {const p=label.split('/');if(p.length!==3)return '';return `20${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`};
+
+function applyTheme(){
+ const t=siteData.theme||defaultData.theme;
+ document.documentElement.style.setProperty('--bg',t.bg||'#fff8fa');
+ document.documentElement.style.setProperty('--ink',t.ink||'#29242a');
+ document.documentElement.style.setProperty('--pink',t.pink||'#ffd1dc');
+ document.documentElement.style.setProperty('--blue',t.blue||'#c5e8f7');
+ document.documentElement.style.setProperty('--mint',t.mint||'#d4f0e9');
+ document.documentElement.style.setProperty('--yellow',t.yellow||'#fff0bd');
+}
+function render(){
+ applyTheme();
+ $('homeTitle').textContent=siteData.title||'';
+ $('eyebrow').textContent=siteData.eyebrow||'';
+ $('subtitle').textContent=siteData.subtitle||'';
+ $('note').textContent=siteData.note||'';
+ $('footer').textContent=siteData.footer||'';
+ $('tiny').textContent=siteData.tiny||'';
+ const today=vietnamDate();
+ const openedSet=new Set(JSON.parse(localStorage.getItem('vnkrOpenedLetters')||'[]'));
+ const letters=$('letters');letters.innerHTML='';
+ (siteData.messages||[]).forEach((msg,index)=>{
+   const iso=labelToISO(msg.title||'');
+   const isOriginal=iso==='2026-12-06';
+   const isToday=iso===today;
+   const wasOpened=openedSet.has(msg.title);
+   const isPast=!!iso && iso<today;
+   const canOpen=isAdmin || isOriginal || isToday || (isPast && wasOpened);
+   const tile=document.createElement('button');tile.className='tile';tile.type='button';
+   tile.innerHTML=`<span class="emoji"></span><span class="date"></span><small></small>`;
+   tile.querySelector('.emoji').textContent=msg.emoji||'💌';
+   tile.querySelector('.date').textContent=msg.title||'Lá thư';
+   tile.querySelector('small').textContent=isOriginal?'Đã lưu ♡':(wasOpened?'Đã mở ♡':(isToday?'Mở thư hôm nay':'Hẹn đúng ngày nha'));
+   tile.disabled=!canOpen;
+   tile.addEventListener('click',()=>openLetter(index));
+   letters.appendChild(tile);
+ });
+}
+function openLetter(index){
+ const msg=siteData.messages[index];if(!msg)return;
+ const iso=labelToISO(msg.title||'');
+ const original=iso==='2026-12-06';
+ const today=vietnamDate();
+ const openedSet=new Set(JSON.parse(localStorage.getItem('vnkrOpenedLetters')||'[]'));
+ const wasOpened=openedSet.has(msg.title);
+ if(!isAdmin && !original){
+   if(!iso || iso>today){alert('Lá thư này sẽ mở vào đúng ngày của nó nha 💗');return;}
+   if(iso<today && !wasOpened){alert('Lá thư này chưa được mở vào ngày của nó. Mình đợi đúng ngày nha 💌');return;}
+   if(iso===today && !wasOpened){
+     const key='vnkrDailyLetter-'+today;
+     const openedToday=localStorage.getItem(key);
+     if(openedToday!==null && openedToday!==msg.title){alert('Hôm nay mình đã mở một lá thư mới rồi. Ngày mai quay lại nhé 💌');return;}
+     localStorage.setItem(key,msg.title);
+     openedSet.add(msg.title);
+     localStorage.setItem('vnkrOpenedLetters',JSON.stringify([...openedSet]));
+   }
+ }
+ $('letterTitle').textContent=(msg.emoji||'💌')+' '+(msg.title||'');
+ $('letterBody').textContent=msg.text||'Lá thư này đang được chuẩn bị nè ♡';
+ $('letterOverlay').classList.add('show');
+}
+function tickClocks(){
+ const fmt=(zone)=>new Intl.DateTimeFormat('vi-VN',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());
+ $('vnClock').textContent=fmt('Asia/Ho_Chi_Minh');
+ $('krClock').textContent=fmt('Asia/Seoul');
+}
+async function loadData(){
+ const {data,error}=await db.from('site_content').select('data').eq('id','main').maybeSingle();
+ if(error){console.error(error);return {ok:false,message:'Không tải được dữ liệu Supabase: '+error.message};}
+ if(data && data.data && typeof data.data==='object' && Object.keys(data.data).length){
+   siteData={...structuredClone(defaultData),...data.data,theme:{...defaultData.theme,...(data.data.theme||{})}};
+   if(!Array.isArray(siteData.messages))siteData.messages=structuredClone(defaultData.messages);
+   return {ok:true,loaded:true};
+ }
+ // Không tự động ghi dữ liệu mặc định lên máy chủ.
+ siteData=structuredClone(defaultData);
+ return {ok:true,loaded:false};
+}
+function fillEditor(){
+ $('editTitle').value=siteData.title||'';
+ $('editEyebrow').value=siteData.eyebrow||'';
+ $('editSubtitle').value=siteData.subtitle||'';
+ $('editNote').value=siteData.note||'';
+ $('editFooter').value=siteData.footer||'';
+ $('editTiny').value=siteData.tiny||'';
+ $('colorBg').value=siteData.theme.bg||'#fff8fa';
+ $('colorPink').value=siteData.theme.pink||'#ffd1dc';
+ $('colorBlue').value=siteData.theme.blue||'#c5e8f7';
+ $('colorMint').value=siteData.theme.mint||'#d4f0e9';
+ $('colorYellow').value=siteData.theme.yellow||'#fff0bd';
+ renderMessageEditors();
+}
+function renderMessageEditors(){
+ const root=$('messageEditors');root.innerHTML='';
+ siteData.messages.forEach((msg,i)=>{
+  const box=document.createElement('div');box.className='letter-edit';
+  const emoji=document.createElement('input');emoji.value=msg.emoji||'💌';emoji.placeholder='Biểu tượng';
+  const title=document.createElement('input');title.value=msg.title||'';title.placeholder='Ngày, ví dụ 07/12/26';
+  const text=document.createElement('textarea');text.value=msg.text||'';text.placeholder='Nội dung lá thư';text.style.minHeight='130px';
+  [emoji,title,text].forEach((el,j)=>{el.style.width='100%';el.style.padding='10px';el.style.border='1px solid #ead5dd';el.style.borderRadius='10px';el.style.margin='5px 0';});
+  emoji.addEventListener('input',()=>siteData.messages[i].emoji=emoji.value);
+  title.addEventListener('input',()=>siteData.messages[i].title=title.value);
+  text.addEventListener('input',()=>siteData.messages[i].text=text.value);
+  const del=document.createElement('button');del.className='btn danger';del.textContent='Xóa lá thư này';
+  del.addEventListener('click',()=>{if(confirm('Bà chắc chắn muốn xóa lá thư này chứ?')){siteData.messages.splice(i,1);renderMessageEditors();}});
+  box.append('💌 Lá thư '+(i+1),emoji,title,text,del);root.appendChild(box);
+ });
+}
+function collectEditor(){
+ siteData.title=$('editTitle').value;
+ siteData.eyebrow=$('editEyebrow').value;
+ siteData.subtitle=$('editSubtitle').value;
+ siteData.note=$('editNote').value;
+ siteData.footer=$('editFooter').value;
+ siteData.tiny=$('editTiny').value;
+ siteData.theme={...siteData.theme,bg:$('colorBg').value,pink:$('colorPink').value,blue:$('colorBlue').value,mint:$('colorMint').value,yellow:$('colorYellow').value};
+}
+async function saveData(){
+ if(!isAdmin||isSaving)return;
+ collectEditor();
+ isSaving=true;$('saveBtn').disabled=true;$('saveStatus').textContent='Đang lưu lên Supabase…';
+ try{
+  const {error}=await db.from('site_content').upsert({id:'main',data:siteData,updated_at:new Date().toISOString()},{onConflict:'id'});
+  if(error)throw error;
+  render();$('saveStatus').textContent='Đã lưu thành công! Nội dung mới đã được cập nhật trên website 💗';
+ }catch(e){
+  $('saveStatus').textContent='Lưu chưa thành công: '+(e.message||'Lỗi kết nối')+'. Dữ liệu trên màn hình vẫn được giữ, bà đừng tải lại trang nhé.';
+ }finally{isSaving=false;$('saveBtn').disabled=false;}
+}
+async function showAdmin(){
+ $('adminOverlay').classList.add('show');
+ const {data:{session}}=await db.auth.getSession();
+ isAdmin=!!session;
+ $('loginPanel').style.display=isAdmin?'none':'block';
+ $('editorPanel').classList.toggle('visible',isAdmin);
+ if(isAdmin)fillEditor();
+}
+$('adminBtn').addEventListener('click',showAdmin);
+$('loginBtn').addEventListener('click',async()=>{
+ $('loginBtn').disabled=true;$('loginStatus').textContent='Đang đăng nhập…';
+ const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
+ $('loginBtn').disabled=false;
+ if(error){$('loginStatus').textContent='Đăng nhập chưa được: '+error.message;return;}
+ isAdmin=true;$('loginPanel').style.display='none';$('editorPanel').classList.add('visible');fillEditor();
+});
+$('saveBtn').addEventListener('click',saveData);
+$('addLetterBtn').addEventListener('click',()=>{
+ const next=siteData.messages.length?siteData.messages[siteData.messages.length-1].title:'06/12/26';
+ const iso=labelToISO(next)||'2026-12-06';
+ const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);
+ const label=`${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${String(d.getUTCFullYear()).slice(2)}`;
+ siteData.messages.push({emoji:'💌',title:label,text:''});renderMessageEditors();
+});
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();isAdmin=false;$('editorPanel').classList.remove('visible');$('loginPanel').style.display='block';$('loginStatus').textContent='Đã đăng xuất.';});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).classList.remove('show')));
+['letterOverlay','adminOverlay'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)e.target.classList.remove('show');}));
+(async()=>{
+ tickClocks();setInterval(tickClocks,1000);
+ const result=await loadData();
+ render();
+ if(!result.ok)console.warn(result.message);
+})();
+</script>
+</body>
+</html>
